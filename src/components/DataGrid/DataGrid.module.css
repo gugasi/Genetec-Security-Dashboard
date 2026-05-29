@@ -1,0 +1,312 @@
+/* ─────────────────────────────────────────────
+   DataGrid.module.css
+   KEY FIX: .container uses height:100% and
+   min-height:0. .tableWrapper uses overflow:auto
+   (not just overflow-x) so rows are vertically
+   scrollable on mobile too.
+───────────────────────────────────────────── */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0; /* ← allows flex parent to shrink this */
+  gap: 12px;
+}
+
+/* ── Filter / column controls ── */
+.controls {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.filterRow {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.columnToggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  flex-wrap: wrap;
+}
+
+.columnToggleLabel {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.columnCheckboxes {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.columnCheckbox {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+  font-size: 0.82rem;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.columnCheckbox input {
+  cursor: pointer;
+  accent-color: var(--accent-primary);
+  width: 15px;
+  height: 15px;
+}
+
+.searchInput,
+.filterSelect {
+  padding: 9px 12px;
+  background-color: var(--surface-primary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.searchInput {
+  flex: 1;
+  min-width: 180px;
+}
+
+.searchInput:focus,
+.filterSelect:focus {
+  outline: none;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 2px rgba(0, 183, 238, 0.12);
+}
+
+.tableWrapper {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  -webkit-overflow-scrolling: touch; /* this is actually Crucial for smooth iOS scrolling so felt like mentioning */
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--surface-primary);
+}
+
+.table {
+  width: 100%;
+  min-width: 800px; 
+  border-collapse: collapse;
+  font-size: 0.88rem;
+}
+
+.headerCell {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 11px 13px;
+  background-color: var(--surface-secondary);
+  color: var(--text-secondary);
+  font-weight: 600;
+  text-align: left;
+  border-bottom: 1px solid var(--border-color);
+  user-select: none;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+
+.headerContent {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.sortIcon {
+  opacity: 0.5;
+  font-size: 0.78rem;
+}
+
+.row {
+  border-bottom: 1px solid var(--border-color);
+  transition: background-color 0.14s ease;
+  cursor: pointer;
+}
+
+.row:hover {
+  background-color: var(--hover-bg);
+}
+
+.row:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: -2px;
+}
+
+.row:last-child {
+  border-bottom: none;
+}
+
+.row td {
+  padding: 13px 13px;
+  color: var(--text-primary);
+  vertical-align: middle;
+}
+
+/* ── State cells ── */
+.stateCell {
+  padding: 48px 20px;
+  text-align: center;
+}
+
+.loadingMessage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+.spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid var(--border-color);
+  border-top-color: var(--accent-primary);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.errorMessage {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #ff6b6b;
+}
+
+.emptyMessage {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}
+
+/* ── Badges ── */
+.badge,
+.statusBadge {
+  display: inline-block;
+  padding: 3px 9px;
+  border-radius: 4px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+}
+
+.severity-low      { background: rgba(76,175,80,0.15); color: #4caf50; }
+.severity-medium   { background: rgba(255,193,7,0.15);  color: #ffc107; }
+.severity-high     { background: rgba(255,152,0,0.15);  color: #ff9800; }
+.severity-critical { background: rgba(244,67,54,0.15);  color: #f44336; }
+
+.status-active       { background: rgba(244,67,54,0.15);  color: #f44336; }
+.status-acknowledged { background: rgba(255,193,7,0.15);  color: #ffc107; }
+.status-resolved     { background: rgba(76,175,80,0.15);  color: #4caf50; }
+
+.truncate {
+  display: inline-block;
+  max-width: 280px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+}
+
+/* ── Pagination ── */
+.pagination {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 4px;
+}
+
+.paginationButton {
+  padding: 7px 16px;
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.88rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+
+.paginationButton:hover:not(:disabled) {
+  background-color: #00a8d8;
+  box-shadow: 0 4px 12px rgba(0, 183, 238, 0.3);
+}
+
+.paginationButton:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.pageInfo {
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  font-weight: 500;
+  min-width: 100px;
+  text-align: center;
+}
+
+/* ── Mobile ── */
+@media (max-width: 768px) {
+  .filterRow {
+    flex-direction: column;
+  }
+
+  .searchInput,
+  .filterSelect {
+    width: 100%;
+    min-width: unset;
+  }
+
+  .columnCheckboxes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+
+  .table {
+    font-size: 0.78rem;
+  }
+
+  .row td {
+    padding: 9px 8px;
+  }
+
+  .truncate {
+    max-width: 110px;
+  }
+
+  .headerCell {
+    padding: 9px 8px;
+  }
+}
