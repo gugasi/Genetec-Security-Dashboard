@@ -1,0 +1,116 @@
+
+ 
+/* Full-screen overlay — also the flex container that centers the modal */
+.backdrop {
+  position: fixed;
+  inset: 0;                        /* top/right/bottom/left: 0 */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;                   /* safe gap from screen edges */
+  background-color: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 999;
+}
+ 
+/* Modal card — positioned by the flex parent above */
+.modal {
+  position: relative;              /* no fixed/absolute — flex handles placement */
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 88vh;                /* never taller than viewport */
+  max-height: 88dvh;               /* dynamic viewport height on mobile browsers */
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 10px;
+  box-shadow:
+    0 24px 64px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 183, 238, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  overflow: hidden;                /* clip children; content scrolls internally */
+  z-index: 1000;
+}
+ 
+/* Size variants — max-width, not hard width, so they respect the 90vw cap */
+.small  { max-width: min(440px,  90vw); }
+.medium { max-width: min(640px,  90vw); }
+.large  { max-width: min(840px,  92vw); }
+ 
+/* Header — never scrolls */
+.header {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 20px 24px;
+  border-bottom: 1px solid var(--border-color);
+  background: linear-gradient(
+    180deg,
+    rgba(26, 42, 58, 0.6) 0%,
+    transparent 100%
+  );
+}
+ 
+.title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--text-primary);
+  letter-spacing: -0.2px;
+}
+ 
+.closeButton {
+  background: none;
+  border: none;
+  color: var(--text-secondary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0;
+  width: 30px;
+  height: 30px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  transition: background-color 0.15s, color 0.15s;
+  flex-shrink: 0;
+}
+ 
+.closeButton:hover {
+  background-color: var(--hover-bg);
+  color: var(--text-primary);
+}
+ 
+.closeButton:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 1px;
+}
+ 
+/* Content — THIS is where vertical scroll lives */
+.content {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 24px;
+}
+ 
+/* ── Mobile: bottom sheet ── */
+@media (max-width: 600px) {
+  .backdrop {
+    /* Align to bottom, no side padding — full-width sheet */
+    align-items: flex-end;
+    justify-content: stretch;
+    padding: 0;
+  }
+ 
+  .small,
+  .medium,
+  .large {
+    max-width: 100%;
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+    max-height: 92dvh;
+  }
+}
