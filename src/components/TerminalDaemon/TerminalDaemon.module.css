@@ -1,0 +1,647 @@
+/* TerminalDaemon.module.css — Enhanced v2
+   =========================================================
+   Design philosophy:
+   - "Cozy terminal" aesthetic: organic blob shape, CSS-art cat,
+     phosphor-green mini screen with CRT scanlines
+   - Severity states drive all animation speeds + colour tokens via
+     CSS custom properties — one set of rules, four personalities
+   - All motion is CSS-only except the Framer Motion enter/exit
+     transitions on the outer wrappers (bubble, card, button)
+   ========================================================= */
+
+/* ── Design Tokens — default = idle ─────────────────────────── */
+.root {
+  position: fixed;
+  bottom: 24px;
+  right:  24px;
+  z-index: 9000;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
+  /* children that need pointer events opt-in below */
+
+  /* colour tokens */
+  --glow:           #4a90ff;
+  --glow-rgb:       74, 144, 255;
+  --island-bg-top:  #1e2d48;
+  --island-bg-bot:  #142038;
+  --island-border:  #2d4f90;
+  --term-color:     #00e59a;
+  --cat-base:       #7a9ab8;
+  --cat-belly:      #aec8dc;
+  --cat-inner-ear:  #f0b8cc;
+
+  /* eye shape — driven per severity */
+  --eye-h:    2px;
+  --eye-w:    5px;
+  --eye-color:#2a3848;
+
+  /* animation speeds */
+  --tail-dur:  2s;
+  --type-dur:  1s;
+  --pulse-dur: 3.5s;
+
+  /* opacity tokens */
+  --ring-opacity:  0.22;
+  --blush-opacity: 0.55;
+}
+
+/* ── Severity overrides ──────────────────────────────────────── */
+.low {
+  --glow:          #ffcc2e;
+  --glow-rgb:      255, 204, 46;
+  --island-border: #9b7a00;
+  --eye-h:         4px;
+  --tail-dur:      0.95s;
+  --type-dur:      0.42s;
+  --pulse-dur:     2.2s;
+  --ring-opacity:  0.42;
+  --blush-opacity: 0.3;
+}
+
+.medium {
+  --glow:          #ff8800;
+  --glow-rgb:      255, 136, 0;
+  --island-border: #994400;
+  --eye-h:         6px;
+  --tail-dur:      0.48s;
+  --type-dur:      0.17s;
+  --pulse-dur:     1.15s;
+  --ring-opacity:  0.6;
+  --blush-opacity: 0.1;
+}
+
+.high {
+  --glow:           #ff3535;
+  --glow-rgb:       255, 53, 53;
+  --island-bg-top:  #2a1212;
+  --island-bg-bot:  #1a0a0a;
+  --island-border:  #8b0000;
+  --term-color:     #ff4444;
+  --cat-base:       #5a7280;
+  --eye-h:          8px;
+  --eye-w:          3px;
+  --eye-color:      #ff5555;
+  --tail-dur:       0.11s;
+  --type-dur:       0.055s;
+  --pulse-dur:      0.65s;
+  --ring-opacity:   0.82;
+  --blush-opacity:  0;
+}
+
+/* ── Floating code particles ─────────────────────────────────── */
+.particles {
+  position: absolute;
+  /* sits just above the daemon button (button is ~165px tall) */
+  bottom: 170px;
+  right:  0;
+  width:  165px;
+  height: 90px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.particle {
+  position: absolute;
+  bottom: 0;
+  font-family: 'Courier New', monospace;
+  font-size: 8px;
+  font-weight: 700;
+  color: var(--glow);
+  opacity: 0;
+  animation: floatUp var(--dur, 2s) ease-out infinite;
+  letter-spacing: -0.5px;
+}
+
+@keyframes floatUp {
+  0%   { opacity: 0;    transform: translateY(0)     scale(1);   }
+  18%  { opacity: 0.85;                                          }
+  75%  { opacity: 0.35;                                          }
+  100% { opacity: 0;    transform: translateY(-82px) scale(0.5); }
+}
+
+/* ── Speech / quip bubble ────────────────────────────────────── */
+.bubble {
+  position: relative;
+  background: #ffffff;
+  color: #1a2332;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-size: 0.7rem;
+  font-weight: 700;
+  padding: 7px 13px;
+  border-radius: 12px 12px 3px 12px;
+  border: 2.5px solid #1a2332;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.18);
+  white-space: nowrap;
+  pointer-events: none;
+  max-width: 200px;
+  z-index: 10;
+}
+
+/* Triangle tail pointing toward the daemon */
+.bubbleTail {
+  position: absolute;
+  bottom: -11px;
+  right: 20px;
+  width: 0;
+  height: 0;
+  border-left: 8px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 11px solid #1a2332;
+}
+.bubbleTail::after {
+  content: '';
+  position: absolute;
+  top: -13px;
+  right: -3px;
+  width: 0;
+  height: 0;
+  border-left: 7px solid transparent;
+  border-right: 3px solid transparent;
+  border-top: 9px solid #ffffff;
+}
+
+/* ── Status card (expanded) ──────────────────────────────────── */
+.statusCard {
+  background: #111b2b;
+  border: 1.5px solid var(--island-border);
+  border-radius: 12px;
+  padding: 13px 17px;
+  min-width: 170px;
+  font-family: 'Courier New', monospace;
+  font-size: 0.7rem;
+  pointer-events: auto;
+  box-shadow:
+    0 0 20px rgba(var(--glow-rgb), 0.18),
+    0 4px 14px rgba(0, 0, 0, 0.45);
+  transition: border-color 0.5s, box-shadow 0.5s;
+}
+
+.cardTitle {
+  color: var(--glow);
+  font-weight: 700;
+  font-size: 0.66rem;
+  letter-spacing: 0.09em;
+  margin-bottom: 10px;
+  transition: color 0.5s;
+}
+
+.cardRow {
+  display: flex;
+  justify-content: space-between;
+  color: #7a8fa8;
+  margin-bottom: 6px;
+}
+.cardRow strong { color: #d8e4f0; }
+
+.cardHint {
+  margin-top: 11px;
+  text-align: center;
+  color: #3d5268;
+  font-size: 0.58rem;
+}
+
+/* Alert level colour per severity */
+.lvl_idle   { color: #7aabdd !important; }
+.lvl_low    { color: #ffcc2e !important; }
+.lvl_medium { color: #ff8800 !important; }
+.lvl_high   { color: #ff3535 !important; animation: blinkText 0.5s step-start infinite; }
+
+@keyframes blinkText {
+  50% { opacity: 0; }
+}
+
+/* ── Daemon button ───────────────────────────────────────────── */
+.daemonBtn {
+  position: relative;
+  width:  165px;
+  height: 165px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: auto;
+  padding: 0;
+  /* Focus ring surfaced on the island element below */
+}
+.daemonBtn:focus-visible .island {
+  outline: 3px solid var(--glow);
+  outline-offset: 4px;
+}
+
+/* ── Pulsing glow rings ──────────────────────────────────────── */
+.ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px solid var(--glow);
+  opacity: var(--ring-opacity);
+  animation: ringPulse var(--pulse-dur) ease-out infinite;
+  pointer-events: none;
+  transition: border-color 0.5s, opacity 0.5s;
+}
+.ring2 {
+  inset: -10px;
+  animation-delay: calc(var(--pulse-dur) * 0.5);
+}
+
+@keyframes ringPulse {
+  0%   { transform: scale(0.9);  opacity: var(--ring-opacity); }
+  55%  { opacity: calc(var(--ring-opacity) * 0.18); }
+  100% { transform: scale(1.18); opacity: 0; }
+}
+
+/* ── The island blob ─────────────────────────────────────────── */
+.island {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(148deg, var(--island-bg-top) 0%, var(--island-bg-bot) 100%);
+  border-radius: 44% 56% 64% 36% / 38% 50% 50% 62%;
+  border: 3px solid var(--island-border);
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    5px 5px 0 rgba(0, 0, 0, 0.28),
+    0 0 32px rgba(var(--glow-rgb), 0.14);
+  overflow: hidden;
+  animation: islandMorph 6s ease-in-out alternate infinite;
+  transition: background 0.65s, border-color 0.65s, box-shadow 0.65s;
+}
+
+@keyframes islandMorph {
+  0%   { border-radius: 44% 56% 64% 36% / 38% 50% 50% 62%; }
+  100% { border-radius: 58% 42% 34% 66% / 54% 60% 40% 46%; }
+}
+
+/* ── Idle twinkle stars ──────────────────────────────────────── */
+.stars { position: absolute; inset: 0; pointer-events: none; }
+
+.star {
+  position: absolute;
+  font-size: 7px;
+  color: rgba(160, 200, 255, 0.55);
+  animation: twinkle 2.8s ease-in-out alternate infinite;
+}
+
+@keyframes twinkle {
+  0%   { opacity: 0.18; transform: scale(0.65); }
+  100% { opacity: 0.9;  transform: scale(1.15); }
+}
+
+/* ══════════════════════════════════════════════════════════════
+   CAT ANATOMY
+   All positioned relative to .cat (130×100 px anchor)
+   ══════════════════════════════════════════════════════════════ */
+
+.cat {
+  position: absolute;
+  bottom: 14px;
+  left:   50%;
+  /* shift left to make room for the laptop that extends to the left */
+  transform: translateX(-44%);
+  width:  130px;
+  height: 100px;
+}
+
+/* ── Tail ─────────────────────────────────────────────── */
+.catTail {
+  position: absolute;
+  bottom: -8px;
+  right:  18px;
+  width:  42px;
+  height: 58px;
+  border-bottom: 5px solid var(--cat-base);
+  border-bottom-left-radius: 36px;
+  border-radius: 10%;
+  background: transparent;
+  transform-origin: left center;
+  animation: tailWag var(--tail-dur) ease-in-out alternate infinite;
+  transition: border-color 0.5s;
+}
+
+@keyframes tailWag {
+  from { transform: rotate(-78deg);  }
+  to   { transform: rotate(-108deg); }
+}
+
+/* ── Body ─────────────────────────────────────────────── */
+.catBody {
+  position: absolute;
+  width:  58px;
+  height: 68px;
+  border-radius: 22px 46% 40% 28%;
+  background: var(--cat-base);
+  top:  34px;
+  left: 36px;
+  transform: rotate(-10deg);
+  transition: background 0.5s;
+  box-shadow: inset -4px -4px 8px rgba(0, 0, 0, 0.14);
+}
+
+/* Belly patch — lighter oval inside body */
+.catBelly {
+  position: absolute;
+  width:  28px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--cat-belly);
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  opacity: 0.65;
+  transition: background 0.5s;
+}
+
+/* ── Typing paws ──────────────────────────────────────── */
+.catPaw {
+  position: absolute;
+  width:  11px;
+  height: 38px;
+  border-radius: 18px 46%;
+  background: var(--cat-base);
+  top: 45px;
+  transform-origin: top center;
+  box-shadow: inset -2px -2px 4px rgba(0, 0, 0, 0.12);
+  transition: background 0.5s;
+}
+
+.pawL {
+  left: 29px;
+  animation: pawType var(--type-dur) 0.05s ease-in-out alternate infinite;
+}
+.pawR {
+  left: 62px;
+  animation: pawType var(--type-dur) ease-in-out alternate infinite;
+}
+
+@keyframes pawType {
+  from { transform: rotate(47deg); }
+  to   { transform: rotate(65deg); }
+}
+
+/* ── Head ─────────────────────────────────────────────── */
+.catHead {
+  position: absolute;
+  width:  50px;
+  height: 44px;
+  border-radius: 50% 50% 44% 44%;
+  background: var(--cat-base);
+  top:  4px;
+  left: 24px;
+  z-index: 2;
+  transition: background 0.5s;
+  animation: headBob 0.22s ease-in-out alternate infinite;
+  box-shadow: inset -3px -3px 6px rgba(0, 0, 0, 0.13);
+}
+
+@keyframes headBob {
+  from { transform: rotate(-1deg); }
+  to   { transform: rotate(1deg);  }
+}
+
+/* ── Ears ─────────────────────────────────────────────── */
+.catEar {
+  position: absolute;
+  width:  0;
+  height: 0;
+  border-left:   10px solid transparent;
+  border-right:  10px solid transparent;
+  border-bottom: 19px solid var(--cat-base);
+  transition: border-bottom-color 0.5s;
+}
+
+.earL {
+  top:  -12px;
+  left:  -4px;
+  transform: rotate(-16deg);
+}
+.earR {
+  top:  -12px;
+  right: -4px;
+  transform: rotate(16deg);
+}
+
+/* Inner ear — pink accent triangle */
+.innerEar {
+  position: absolute;
+  width:  0;
+  height: 0;
+  border-left:   5px solid transparent;
+  border-right:  5px solid transparent;
+  border-bottom: 10px solid var(--cat-inner-ear);
+  top:  5px;
+  left: -5px;
+  transition: border-bottom-color 0.5s;
+}
+
+/* ── Eyes ─────────────────────────────────────────────── */
+.catEyes {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+}
+
+.catEye {
+  width:  var(--eye-w);
+  height: var(--eye-h);
+  border-radius: 50%;
+  background: var(--eye-color);
+  transition: height 0.3s, width 0.3s, background 0.3s;
+}
+
+/* ── Blush cheeks ─────────────────────────────────────── */
+.blush {
+  position: absolute;
+  width:  11px;
+  height: 6px;
+  border-radius: 50%;
+  background: #f07090;
+  opacity: var(--blush-opacity);
+  top: 23px;
+  transition: opacity 0.5s;
+}
+.blushL { left:  2px; }
+.blushR { right: 2px; }
+
+/* ── Nose ─────────────────────────────────────────────── */
+.catNose {
+  position: absolute;
+  width:  7px;
+  height: 4px;
+  border-radius: 50%;
+  background: #f4a0b4;
+  top:  23px;
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+/* ── Whiskers ─────────────────────────────────────────── */
+.whiskerGroup {
+  position: absolute;
+  top:  22px;
+  left: 0;
+  right: 0;
+}
+
+.whisker {
+  position: absolute;
+  height: 1.5px;
+  background: rgba(190, 215, 240, 0.55);
+  border-radius: 2px;
+}
+
+.wL1 { width: 16px; top: 0;  left: -15px; transform: rotate(-8deg);  }
+.wL2 { width: 13px; top: 5px; left: -12px; transform: rotate(5deg);  }
+.wR1 { width: 16px; top: 0;  right: -15px; transform: rotate(8deg);  }
+.wR2 { width: 13px; top: 5px; right: -12px; transform: rotate(-5deg); }
+
+/* ══════════════════════════════════════════════════════════════
+   MINI LAPTOP / TERMINAL SCREEN
+   ══════════════════════════════════════════════════════════════ */
+
+.laptop {
+  position: absolute;
+  top:  16px;
+  left: -38px;
+  z-index: 4;
+}
+
+/* Lid / display panel */
+.screen {
+  position: relative;
+  width:  74px;
+  height: 52px;
+  background: #050d16;
+  border-radius: 4px 4px 0 0;
+  border: 2px solid #253d5a;
+  overflow: hidden;
+  /* Warm phosphor glow from the terminal content */
+  box-shadow:
+    inset 0 0 14px rgba(var(--glow-rgb), 0.22),
+    0 0 10px rgba(var(--glow-rgb), 0.18);
+  transform: skewX(3deg);
+  transition: box-shadow 0.55s;
+}
+
+/* CRT scanline overlay — purely decorative */
+.scanlines {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 3px,
+    rgba(0, 0, 0, 0.22) 3px,
+    rgba(0, 0, 0, 0.22) 4px
+  );
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* The one-liner terminal prompt */
+.termLine {
+  position: absolute;
+  bottom: 8px;
+  left:   7px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: 'Courier New', monospace;
+  font-size: 7px;
+  z-index: 3;
+}
+
+.prompt {
+  color: #6699cc;
+  font-weight: 700;
+}
+
+.cmd {
+  color: var(--term-color);
+  font-weight: 700;
+  transition: color 0.5s;
+}
+
+/* Blinking block cursor */
+.cursor {
+  display: inline-block;
+  width:  4px;
+  height: 8px;
+  background: var(--term-color);
+  animation: cursorBlink 0.85s step-start infinite;
+  transition: background 0.5s;
+}
+
+@keyframes cursorBlink {
+  50% { opacity: 0; }
+}
+
+/* Screen flicker on critical load */
+.high .screen {
+  animation: screenFlicker 0.12s step-start infinite;
+}
+
+@keyframes screenFlicker {
+  0%,  91%, 94%, 98% { opacity: 1;    }
+  92%, 96%            { opacity: 0.82; }
+}
+
+/* Keyboard / base ridge below the screen */
+.laptopBase {
+  width:  86px;
+  height: 10px;
+  background: #192a3e;
+  border-radius: 2px 2px 5px 5px;
+  border: 2px solid #253d5a;
+  border-top: none;
+  margin-left: -6px;
+  transform: skewX(3deg);
+}
+
+/* ══════════════════════════════════════════════════════════════
+   BADGE
+   ══════════════════════════════════════════════════════════════ */
+
+.badge {
+  position: absolute;
+  top:   -4px;
+  right: -5px;
+  width:  33px;
+  height: 33px;
+  border-radius: 50%;
+  background: var(--glow);
+  color: #fff;
+  font-family: 'Nunito', 'Segoe UI', system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 0.95rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 3px solid #090d14;
+  box-shadow:
+    0 0 12px rgba(var(--glow-rgb), 0.55),
+    2px 3px 0 rgba(0, 0, 0, 0.3);
+  z-index: 20;
+  transition: background 0.45s, box-shadow 0.45s;
+}
+
+/* All-clear state — green instead of severity colour */
+.badgeOk {
+  background: #28bb6e;
+  box-shadow:
+    0 0 10px rgba(40, 187, 110, 0.5),
+    2px 3px 0 rgba(0, 0, 0, 0.3);
+}
+
+/* ── Mobile scale-down ─────────────────────────────────────── */
+@media (max-width: 768px) {
+  .root {
+    bottom: 10px;
+    right:  10px;
+    transform: scale(0.58);
+    transform-origin: bottom right;
+  }
+}
