@@ -1,0 +1,334 @@
+/* ─────────────────────────────────────────────
+   App.module.css
+   KEY FIX: every flex container in the scroll
+   chain needs min-height: 0 so children can
+   shrink below their intrinsic content height.
+───────────────────────────────────────────── */
+
+.container {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background-color: var(--background);
+  color: var(--text-primary);
+  overflow: hidden;
+}
+
+/* ── Header ── */
+.header {
+  flex-shrink: 0; /* never shrink — always full height */
+  background: linear-gradient(135deg, #1a2a3a 0%, #0d1b2a 100%);
+  border-bottom: 1px solid var(--border-color);
+  padding: 24px 32px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+}
+
+.headerContent {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 48px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  background: linear-gradient(135deg, var(--accent-primary) 0%, #00d4ff 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  letter-spacing: -0.5px;
+}
+
+.subtitle {
+  margin: 4px 0 0;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.headerStats {
+  display: flex;
+  gap: 32px;
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.statLabel {
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--text-secondary);
+  font-weight: 600;
+}
+
+.statValue {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--accent-primary);
+}
+
+.statValue.critical {
+  color: #f44336;
+}
+
+/* ── Main ── */
+.main {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;        /* ← CRITICAL: allows main to shrink in the flex chain */
+  overflow: hidden;
+  gap: 16px;
+  padding: 24px 32px;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ── Toolbar ── */
+.toolbar {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.viewToggle {
+  display: flex;
+  gap: 8px;
+  background-color: var(--surface-primary);
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid var(--border-color);
+}
+
+.viewButton {
+  padding: 8px 16px;
+  background-color: transparent;
+  border: none;
+  border-radius: 6px;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.viewButton:hover {
+  color: var(--text-primary);
+  background-color: var(--hover-bg);
+}
+
+.viewButton.active {
+  background-color: var(--accent-primary);
+  color: white;
+}
+
+.addButton {
+  padding: 10px 20px;
+  background-color: var(--accent-primary);
+  color: white;
+  border: none;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.addButton:hover {
+  background-color: #00a8d8;
+  box-shadow: 0 4px 12px rgba(0, 183, 238, 0.3);
+}
+
+.addButton:active {
+  transform: scale(0.98);
+}
+
+/* ── Content area (holds DataGrid or Timeline) ── */
+.content {
+  flex: 1;
+  min-height: 0;        /* ← CRITICAL: allows children to scroll internally */
+  overflow: hidden;
+}
+
+/* ── Event detail modal body ── */
+.eventDetails {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.detailRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.detailRow:last-child {
+  border-bottom: none;
+}
+
+.detailLabel {
+  font-weight: 600;
+  color: var(--text-secondary);
+  min-width: 110px;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.detailValue {
+  flex: 1;
+  color: var(--text-primary);
+  word-break: break-word;
+  font-size: 0.9rem;
+}
+
+/* Severity colours */
+.detailValue[class*='severity-low'],
+.detailValue.severity-low    { color: #4caf50; font-weight: 600; }
+.detailValue.severity-medium { color: #ffc107; font-weight: 600; }
+.detailValue.severity-high   { color: #ff9800; font-weight: 600; }
+.detailValue.severity-critical { color: #f44336; font-weight: 600; }
+
+/* Status colours */
+.detailValue.status-active       { color: #f44336; font-weight: 600; }
+.detailValue.status-acknowledged { color: #ffc107; font-weight: 600; }
+.detailValue.status-resolved     { color: #4caf50; font-weight: 600; }
+
+.detailSection {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-color);
+}
+
+.detailSectionTitle {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: var(--accent-primary);
+}
+
+.actionButtons {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-color);
+  flex-wrap: wrap;
+}
+
+.actionButton {
+  flex: 1;
+  min-width: 100px;
+  padding: 10px 16px;
+  background-color: var(--surface-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.actionButton:hover {
+  background-color: var(--hover-bg);
+  border-color: var(--accent-primary);
+}
+
+.actionButton.primary {
+  background-color: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+}
+
+.actionButton.primary:hover {
+  background-color: #00a8d8;
+}
+
+/* ── Responsive ── */
+@media (max-width: 1024px) {
+  .headerContent {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 20px;
+  }
+
+  .headerStats {
+    width: 100%;
+    justify-content: space-around;
+  }
+
+  .main {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .header {
+    padding: 14px 16px;
+  }
+
+  .title {
+    font-size: 1.2rem;
+  }
+
+  .headerStats {
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .statValue {
+    font-size: 1.2rem;
+  }
+
+  .main {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .viewToggle {
+    width: 100%;
+  }
+
+  .viewButton {
+    flex: 1;
+    text-align: center;
+    padding: 10px 6px;
+    font-size: 0.82rem;
+  }
+
+  .addButton {
+    width: 100%;
+    text-align: center;
+  }
+}
