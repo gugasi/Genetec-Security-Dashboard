@@ -114,6 +114,7 @@ function generateMockEvents(count: number = 120): SecurityEvent[] {
     
     const event: SecurityEvent = {
       id: generateEventId(),
+      title: description,
       type: eventType,
       timestamp,
       location: getRandomItem(locations),
